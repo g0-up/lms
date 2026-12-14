@@ -28,7 +28,7 @@ export function Field({ label, required, help, error, children, className }: Fie
   const describedBy = [children.props["aria-describedby"], helpId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div data-slot="field" className={cn("grid gap-1.5", className)}>
+    <div data-slot="field" className={cn("grid content-start gap-1.5", className)}>
       <Label htmlFor={controlId}>
         {label}
         {required ? (
