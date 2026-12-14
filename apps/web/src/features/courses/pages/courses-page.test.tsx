@@ -138,4 +138,18 @@ describe("CoursesPage: create", () => {
     await user.type(code, "2");
     expect(within(dialog).queryByText("Mã khóa học đã tồn tại.")).toBeNull();
   });
+
+  it("fills the code from the name and creates the course with it", async () => {
+    const requests = recordRequests();
+    const { user, dialog } = await openCreate();
+    await user.type(within(dialog).getByLabelText(/^Tên khóa học/), "Lập trình nâng cao");
+    expect(within(dialog).getByLabelText(/^Mã khóa học/)).toHaveValue("LAP-TRINH-NANG-CAO");
+    await user.click(within(dialog).getByRole("button", { name: "Tạo khóa học" }));
+
+    expect(await screen.findByText("Đã tạo khóa học với bản nháp v1.")).toBeInTheDocument();
+    expect(JSON.parse(requests.of("POST", "/courses")[0].body)).toEqual({
+      code: "LAP-TRINH-NANG-CAO",
+      name: "Lập trình nâng cao",
+    });
+  });
 });
