@@ -15,7 +15,7 @@ export function NewStageDialog(props: NewStageDialogProps) {
       submitLabel="Tạo chặng"
       codeLabel="Mã chặng"
       codePlaceholder="vd: DOCKER"
-      codeHelp="Duy nhất, dùng trong báo cáo."
+      codeHelp="Tự sinh từ tên, sửa được. Duy nhất, dùng trong báo cáo."
       nameLabel="Tên chặng"
       namePlaceholder="vd: Docker cơ bản"
       note="Hệ thống tạo kèm phiên bản nháp v1 để bạn thêm học liệu."

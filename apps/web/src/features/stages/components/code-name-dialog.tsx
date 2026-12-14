@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { hasCode } from "@/shared/api/errors";
 import { Field } from "@/shared/ui/field";
 import { FormDialog } from "@/shared/ui/form-dialog";
 import { Input } from "@/shared/ui/input";
-import { codeNameSchema, normalizeCode, type CodeNameOutput, type CodeNameValues } from "../model/code-name-form";
+import { codeNameSchema, normalizeCode, suggestCode, type CodeNameOutput, type CodeNameValues } from "../model/code-name-form";
 
 export interface CodeNameDialogProps {
   open: boolean;
@@ -73,16 +73,37 @@ type CodeNameFieldsProps = Pick<
 
 function CodeNameFields({ form, takenCode, conflictMessage, ...copy }: CodeNameFieldsProps) {
   const code = useWatch({ control: form.control, name: "code" });
-  const { errors } = form.formState;
+  const { errors, isSubmitted } = form.formState;
+  // The code follows the name until the user types a code of their own; clearing it hands it back to the name.
+  const [codeEdited, setCodeEdited] = useState(false);
   const conflict = takenCode !== null && normalizeCode(code) === takenCode ? conflictMessage : undefined;
   return (
     <>
       <div className="grid grid-cols-2 gap-4 max-[720px]:grid-cols-1">
-        <Field label={copy.codeLabel} required help={copy.codeHelp} error={errors.code?.message ?? conflict}>
-          <Input required placeholder={copy.codePlaceholder} autoComplete="off" {...form.register("code")} />
-        </Field>
         <Field label={copy.nameLabel} required error={errors.name?.message}>
-          <Input required placeholder={copy.namePlaceholder} autoComplete="off" {...form.register("name")} />
+          <Input
+            required
+            placeholder={copy.namePlaceholder}
+            autoComplete="off"
+            {...form.register("name", {
+              onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                if (codeEdited) return;
+                form.setValue("code", suggestCode(event.target.value), { shouldValidate: isSubmitted });
+              },
+            })}
+          />
+        </Field>
+        <Field label={copy.codeLabel} required help={copy.codeHelp} error={errors.code?.message ?? conflict}>
+          <Input
+            required
+            placeholder={copy.codePlaceholder}
+            autoComplete="off"
+            {...form.register("code", {
+              onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                setCodeEdited(event.target.value.trim() !== "");
+              },
+            })}
+          />
         </Field>
       </div>
       <p className="text-sm text-ink-3">{copy.note}</p>

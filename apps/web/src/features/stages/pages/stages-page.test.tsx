@@ -127,4 +127,56 @@ describe("StagesPage: create", () => {
     await user.type(code, "2");
     expect(within(dialog).queryByText("Mã chặng đã tồn tại.")).toBeNull();
   });
+
+  it("fills the code from the name and creates the stage with it", async () => {
+    const requests = recordRequests();
+    const { user, dialog } = await openCreate();
+    await user.type(within(dialog).getByLabelText(/^Tên chặng/), "Docker cơ bản");
+    expect(within(dialog).getByLabelText(/^Mã chặng/)).toHaveValue("DOCKER-CO-BAN");
+    await user.click(within(dialog).getByRole("button", { name: "Tạo chặng" }));
+
+    expect(await screen.findByText("Đã tạo chặng với bản nháp v1.")).toBeInTheDocument();
+    expect(JSON.parse(requests.of("POST", "/stages")[0].body)).toEqual({ code: "DOCKER-CO-BAN", name: "Docker cơ bản" });
+  });
+
+  it("keeps a code typed by hand until it is cleared", async () => {
+    const { user, dialog } = await openCreate();
+    const name = within(dialog).getByLabelText(/^Tên chặng/);
+    const code = within(dialog).getByLabelText(/^Mã chặng/);
+    await user.type(name, "Docker");
+    await user.clear(code);
+    await user.type(code, "DK");
+    await user.type(name, " cơ bản");
+    expect(code).toHaveValue("DK");
+
+    await user.clear(code);
+    await user.type(name, " 2");
+    expect(code).toHaveValue("DOCKER-CO-BAN-2");
+  });
+
+  it("clears the required error on the code once the name fills it", async () => {
+    const { user, dialog } = await openCreate();
+    await user.click(within(dialog).getByRole("button", { name: "Tạo chặng" }));
+    expect(await within(dialog).findAllByText("Nhập mã và tên chặng.")).toHaveLength(2);
+
+    await user.type(within(dialog).getByLabelText(/^Tên chặng/), "Docker");
+    await waitFor(() => {
+      expect(within(dialog).queryByText("Nhập mã và tên chặng.")).toBeNull();
+    });
+  });
+
+  it("suggests again after the dialog is reopened", async () => {
+    const { user, dialog } = await openCreate();
+    await user.type(within(dialog).getByLabelText(/^Mã chặng/), "DK");
+    await user.click(within(dialog).getByRole("button", { name: "Hủy" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Tạo chặng" })).toBeNull();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Tạo chặng" }));
+    const reopened = screen.getByRole("dialog", { name: "Tạo chặng" });
+    expect(within(reopened).getByLabelText(/^Mã chặng/)).toHaveValue("");
+    await user.type(within(reopened).getByLabelText(/^Tên chặng/), "Go nâng cao");
+    expect(within(reopened).getByLabelText(/^Mã chặng/)).toHaveValue("GO-NANG-CAO");
+  });
 });

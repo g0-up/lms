@@ -14,6 +14,7 @@ export function NewCourseDialog(props: NewCourseDialogProps) {
       submitLabel="Tạo khóa học"
       codeLabel="Mã khóa học"
       codePlaceholder="vd: ADV"
+      codeHelp="Tự sinh từ tên, sửa được."
       nameLabel="Tên khóa học"
       namePlaceholder="vd: Lập trình nâng cao"
       note="Hệ thống tạo kèm phiên bản nháp v1 để bạn ghép chặng."
